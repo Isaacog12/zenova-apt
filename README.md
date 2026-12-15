@@ -2,56 +2,39 @@
 
 Public package distribution for Zenova OS.
 
-> **Status: not yet an active APT source.** This repository is being prepared for signed package publishing. Do not add it to an installed system's APT sources until a signed repository endpoint and its trusted public key have been published in an official Zenova release.
-
 ## Repository separation
 
-- `Isaacog12/zenova-os` — private source code and development.
-- `Isaacog12/zenova-apt` — public binary package distribution and repository metadata.
-- Package signing private keys must remain outside Git and outside built ISO images. Only the public verification key may be distributed.
+- `Isaacog12/zenova-os` — private source code and release workflows.
+- `Isaacog12/zenova-apt` — public signed APT archive, published to the `gh-pages` branch.
+- Package signing private keys and deployment tokens must never be committed here.
 
-## Planned repository format
+## Published endpoint
 
-The published APT site will expose a Debian-compatible repository for Debian Trixie, initially targeting amd64:
+`https://isaacog12.github.io/zenova-apt/apt`
+
+The release workflow in the private source repository builds the Debian package and signed APT metadata, then publishes the generated `public/` directory to this repository's `gh-pages` branch. The expected archive layout is:
 
 ```text
-dists/
-  trixie/
-    InRelease
-    Release
-    Release.gpg
-    main/
-      binary-amd64/
-        Packages
-        Packages.gz
-pool/
-  main/
-    *.deb
+apt/
+  dists/stable/InRelease
+  dists/stable/Release
+  dists/stable/Release.gpg
+  dists/stable/main/binary-amd64/Packages
+  dists/stable/main/binary-amd64/Packages.gz
+  pool/stable/main/*.deb
+  zenova-archive-keyring.asc
 ```
 
-The repository will be generated with Debian repository tooling and published as static files (planned GitHub Pages deployment). The default source branch is for repository documentation and maintenance; generated APT content must be published through a controlled release workflow.
+## One-time repository configuration
 
-## Security requirements
+In **Settings → Pages**, select **Deploy from a branch**, choose `gh-pages`, and select `/(root)`. GitHub Pages must serve the repository publicly over HTTPS.
 
-1. Sign APT repository metadata with a dedicated Zenova archive signing key.
-2. Keep the private signing key in a protected signing environment or protected CI secret; never commit it.
-3. Install only the public key on Zenova systems and configure the source with `signed-by=`.
-4. Require valid signatures and reject expired, unsigned, or invalid metadata.
-5. Never use `trusted=yes`, disable signature verification, or run downloaded scripts as root.
-6. Publish only packages that passed CI checks and an explicitly approved release process.
-7. Do not place credentials, tokens, private keys, or user data in this repository or in published packages.
+In the private `zenova-os` repository, configure `ZENOVA_APT_DEPLOY_TOKEN` as a fine-grained token scoped only to this repository, with Contents read/write permission. The four archive signing secrets remain in `zenova-os` Actions secrets.
 
-## Activation checklist
+## Security
 
-- [ ] Build and test the `zenova-desktop` Debian package.
-- [ ] Establish the archive signing-key lifecycle and recovery procedure.
-- [ ] Configure the `zenova-production` environment with required reviewers.
-- [ ] Add an encrypted signing-key secret, passphrase secret and approved public-key fingerprint to that environment.
-- [ ] Add a deploy token scoped only to this repository's contents.
-- [ ] Generate and verify signed APT metadata.
-- [ ] Enable GitHub Pages from `gh-pages` / root.
-- [ ] Publish the static repository and verify it from a clean Debian Trixie amd64 environment.
-- [ ] Ship the public key and APT source configuration in a tested Zenova release.
-- [ ] Test update notification, user approval, package upgrade, and failure recovery.
-
-Until all required checks pass, this repository is **not an update channel** and Zenova installations should not be configured to fetch packages from it.
+- Only the public archive key is published.
+- APT clients must use `signed-by=` and normal signature verification.
+- Never use `trusted=yes`, disable signature verification, or execute downloaded scripts as root.
+- Publish only packages that pass release qualification and signed-metadata verification.
+- Until a signed release has been published and independently verified, this repository is not an active update channel.
