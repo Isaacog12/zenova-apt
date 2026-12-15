@@ -46,7 +46,7 @@ The repository will be generated with Debian repository tooling and published as
 - [ ] Build and test the `zenova-desktop` Debian package.
 - [ ] Establish the archive signing-key lifecycle and recovery procedure.
 - [ ] Configure the `zenova-production` environment with required reviewers.
-- [ ] Add a signing-key secret and approved public-key fingerprint to that environment.
+- [ ] Add an encrypted signing-key secret, passphrase secret and approved public-key fingerprint to that environment.
 - [ ] Add a deploy token scoped only to this repository's contents.
 - [ ] Generate and verify signed APT metadata.
 - [ ] Enable GitHub Pages from `gh-pages` / root.
